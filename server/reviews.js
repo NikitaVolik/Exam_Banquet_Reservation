@@ -5,7 +5,7 @@ export function addReviewRoutes(app, auth) {
     const id = Number(req.params.id)
 
     if (!Number.isSafeInteger(id) || id <= 0) {
-      return res.status(400).json({ message: "Некорректный идентификатор записи" })
+      return res.status(400).json({ message: "Некорректный идентификатор заявки" })
     }
 
     const [items] = await db.query(
@@ -14,11 +14,11 @@ export function addReviewRoutes(app, auth) {
     )
 
     if (items.length === 0) {
-      return res.status(404).json({ message: "Запись не найдена" })
+      return res.status(404).json({ message: "Заявка не найдена" })
     }
 
     if (items[0].user_id !== req.user.id) {
-      return res.status(403).json({ message: "Это чужая запись" })
+      return res.status(403).json({ message: "Это чужая заявка" })
     }
 
     const [rows] = await db.query(
@@ -36,7 +36,7 @@ export function addReviewRoutes(app, auth) {
     const comment = typeof body.comment === "string" ? body.comment.trim() : ""
 
     if (!Number.isSafeInteger(id) || id <= 0 || !comment || comment.length > 1000) {
-      return res.status(400).json({ message: "Проверьте номер записи и текст отзыва (до 1000 символов)" })
+      return res.status(400).json({ message: "Проверьте номер заявки и текст отзыва (до 1000 символов)" })
     }
 
     const [rows] = await db.query(
@@ -45,15 +45,15 @@ export function addReviewRoutes(app, auth) {
     )
 
     if (rows.length === 0) {
-      return res.status(404).json({ message: "Запись не найдена" })
+      return res.status(404).json({ message: "Заявка не найдена" })
     }
 
     if (rows[0].user_id !== req.user.id) {
-      return res.status(403).json({ message: "Это чужая запись" })
+      return res.status(403).json({ message: "Это чужая заявка" })
     }
 
     if (rows[0].status !== 'completed') {
-      return res.status(403).json({ message: "Запись ещё не завершена" })
+      return res.status(403).json({ message: "Заявка ещё не завершена" })
     }
 
     try {

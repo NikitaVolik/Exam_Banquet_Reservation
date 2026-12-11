@@ -9,7 +9,7 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const path = window.location.pathname.replace(/\/$/, '') || '/'
+  const path = window.location.pathname.replace(/\/$/, '') || '/account'
 
   useEffect(() => {
     let active = true
@@ -49,7 +49,7 @@ export default function App() {
     page = <AuthPage />
   } else if (path === '/register') {
     page = <AuthPage register />
-  } else if (!['/', '/new', '/admin'].includes(path)) {
+  } else if (!['/account', '/new', '/admin'].includes(path)) {
     page = <h1>Страница не найдена</h1>
   } else if (!user) {
     page = <p>Для продолжения <a href='/login'>войдите</a> или <a href='/register'>зарегистрируйтесь</a>.</p>
@@ -65,10 +65,10 @@ export default function App() {
     <>
       <header className='site-header'>
         <nav className='container row' aria-label='Главное меню'>
-          <a href='/'>Личный кабинет</a>
+          <a href='/account'>Личный кабинет</a>
           {user ? 
             <>
-              <a href='/new'>Новая запись</a>
+              <a href='/new'>Новая заявка</a>
               {user.role === 'admin' && <a href='/admin'>Администратор</a>}
               <button type='button' className='btn' onClick={logout}>Выйти</button>
             </> :

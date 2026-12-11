@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { api } from "./api.js";
+import { isCalendarDate } from "./validation.js";
 
 export default function NewItemPage() {
   const [form, setForm] = useState({
     title: '',
-    description: ''
+    start_date: '',
+    payment_method: ''
   })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -21,9 +23,14 @@ export default function NewItemPage() {
 
     if (saving) return
 
-    setSaving(true)
     setError('')
-    setMessage('')
+
+    if (!form.title || !form.payment_method || !isCalendarDate(form.start_date.trim())) {
+      setError('Выберите помещение и способ оплаты и введите существующую дату в формате ДД.ММ.ГГГГ')
+      return
+    }
+
+    setSaving(true)
     
     try {
       const data = await api('/items', {
@@ -33,7 +40,8 @@ export default function NewItemPage() {
 
       setForm({
         title: '',
-        description: ''
+        start_date: '',
+        payment_method: ''
       })
       setMessage(`${data.message}. Номер: ${data.id}`)
     } catch (err) {
@@ -45,32 +53,52 @@ export default function NewItemPage() {
 
   return (
     <>
-      <h1>Новая запись</h1>
+      <h1>Новая заявка</h1>
       <form className="card stack" onSubmit={submit}>
         <label className="field">
-          <span>Название</span>
-          <input
+          <span>Помещение</span>
+          <select
             name="title"
             value={form.title}
             onChange={change}
             required
-            maxLength={150}
+            disabled={saving}
+          >
+            <option value="" disabled hidden>Выберите помещение</option>
+            <option value="Зал">Зал</option>
+            <option value="Ресторан">Ресторан</option>
+            <option value="Летняя веранда">Летняя веранда</option>
+            <option value="Закрытая веранда">Закрытая веранда</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Дата банкета</span>
+          <input
+            name="start_date"
+            value={form.start_date}
+            placeholder="ДД.ММ.ГГГГ"
+            onChange={change}
+            required
+            maxLength={10}
             disabled={saving}
           />
         </label>
         <label className="field">
-          <span>Описание</span>
-          <textarea
-            name="description"
-            value={form.description}
+          <span>Способ оплаты</span>
+          <select
+            name="payment_method"
+            value={form.payment_method}
             onChange={change}
             required
-            maxLength={500}
             disabled={saving}
-          />
+          >
+            <option value="" disabled hidden>Выберите способ оплаты</option>
+            <option value="Наличные">Наличные</option>
+            <option value="Банковская карта">Банковская карта</option>
+          </select>
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        {message && <p className="form-message" role="status">{message} <a href="/">Мои записи</a></p>}
+        {message && <p className="form-message" role="status">{message} <a href="/account">Мои заявки</a></p>}
         <button className="btn" disabled={saving}>
           {saving ? "Сохранение.." : "Добавить"}
         </button>

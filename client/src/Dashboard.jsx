@@ -5,12 +5,11 @@ import Review from "./Review.jsx";
 import Slider from "./Slider.jsx";
 
 const slides = [
-  { src: '/images/slide-1.webp', alt: 'Изображение 1' },
-  { src: '/images/slide-2.webp', alt: 'Изображение 2' },
-  { src: '/images/slide-3.webp', alt: 'Изображение 3' },
-  { src: '/images/slide-4.webp', alt: 'Изображение 4' },
+  { src: '/images/f2fb9b7b5b497ab50072e4a0bb6efa01.webp', alt: 'Изображение 1' },
+  { src: '/images/None-106945.webp', alt: 'Изображение 2' },
+  { src: '/images/SYketSiveYo4LvDWfurQC04VAx9udTX7kYVfO.webp', alt: 'Изображение 3' },
+  { src: '/images/unnamed.webp', alt: 'Изображение 4' },
 ]
-
 
 export default function Dashboard({ user }) {
   const [items, setItems] = useState([])
@@ -35,20 +34,21 @@ export default function Dashboard({ user }) {
       <p>Пользователь: {user.login}</p>
       <Slider slides={slides}/>
       <div className="row">
-        <h2>Мои записи</h2>
-        <a href="/">Обновить список</a>
+        <h2>Мои заявки</h2>
+        <a href="/account">Обновить список</a>
       </div>
 
       {loading && <p>Загрузка...</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {!loading && !error && items.length === 0 && (
-        <p>Записей пока нет. <a href="/new">Добавить запись</a></p>
+        <p>Заявок пока нет. <a href="/new">Добавить заявку</a></p>
       )}
       <div className="grid cols-2">
         {items.map(item => (
           <article key={item.id} className="card stack">
             <h3>{item.title}</h3>
-            <p>{item.description}</p>
+            <p>Дата банкета: {item.start_date}</p>
+            <p>Способ оплаты: {item.payment_method}</p>
             <p>Статус: {statusLabel(item.status)}</p>
             <Review item={item} />
           </article>

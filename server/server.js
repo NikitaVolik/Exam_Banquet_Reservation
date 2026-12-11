@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import { db } from "./db.js"
 import { addReviewRoutes } from "./reviews.js"
+import { isCalendarDate } from "./validation.js"
 
 const app = express()
 
@@ -70,6 +71,9 @@ app.post("/api/register", async (req, res) => {
 
   const login = typeof body.login === "string" ? body.login.trim() : ""
   const password = typeof body.password === "string" ? body.password : ""
+  const full_name = typeof body.full_name === "string" ? body.full_name.trim() : ""
+  const phone_number = typeof body.phone_number === "string" ? body.phone_number.trim() : ""
+  const email = typeof body.email === "string" ? body.email.trim() : ""
   const errors = {}
 
   if (!/^[A-Za-z0-9]{6,50}$/.test(login)) {
@@ -82,6 +86,20 @@ app.post("/api/register", async (req, res) => {
     errors.password = "Пароль должен занимать не более 72 байт в UTF-8"
   }
 
+  if (!full_name) {
+    errors.full_name = "Введите ФИО"
+  }
+
+  if (!phone_number) {
+    errors.phone_number = "Введите телефон"
+  }
+
+  if (!email) {
+    errors.email = "Введите email"
+  } else if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = "Введите email в формате name@example.com"
+  }
+
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ message: "Проверьте поля", errors })
   }
@@ -91,10 +109,10 @@ app.post("/api/register", async (req, res) => {
   try {
     await db.query(
       `
-        INSERT INTO users (login, password_hash)
-        VALUES (?, ?)
+        INSERT INTO users (login, password_hash, full_name, phone_number, email)
+        VALUES (?, ?, ?, ?, ?)
       `,
-      [login, hash]
+      [login, hash, full_name, phone_number, email]
     )
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
@@ -142,7 +160,7 @@ app.get("/api/items", auth, async (req, res) => {
   try {
     const [rows] = await db.query(
       `
-        SELECT id, title, description, status, created_at
+        SELECT id, title, start_date, payment_method, status, created_at
         FROM items
         WHERE user_id = ? ORDER BY id DESC
       `,
@@ -151,7 +169,7 @@ app.get("/api/items", auth, async (req, res) => {
 
     res.json(rows)
   } catch {
-    res.status(500).json({ message: "Не удалось загрузить записи" })
+    res.status(500).json({ message: "Не удалось загрузить заявки" })
   }
 })
 
@@ -159,36 +177,45 @@ app.post("/api/items", auth, async (req, res) => {
   const body = req.body || {}
 
   const title = typeof body.title === "string" ? body.title.trim() : ""
-  const description = typeof body.description === "string" ? body.description.trim() : ""
+  const start_date = typeof body.start_date === "string" ? body.start_date.trim() : ""
+  const payment_method = typeof body.payment_method === "string" ? body.payment_method.trim() : ""
 
-  if (!title || title.length > 150 || !description || description.length > 500) {
-    return res.status(400).json({ message: "Проверьте название и описание" })
+  const locationTypes = ["Зал", "Ресторан", "Летняя веранда", "Закрытая веранда"]
+  const paymentMethods = ["Наличные", "Банковская карта"]
+
+  if (!locationTypes.includes(title) || !paymentMethods.includes(payment_method)) {
+    return res.status(400).json({ message: "Проверьте помещение и способ оплаты" })
+  }
+
+  if (!isCalendarDate(start_date)) {
+    return res.status(400).json({ message: "Введите корректную дату банкета" })
   }
 
   try {
     const [result] = await db.query(
       `
-        INSERT INTO items (user_id, title, description)
-        VALUES (?, ?, ?)
+        INSERT INTO items (user_id, title, start_date, payment_method)
+        VALUES (?, ?, ?, ?)
       `,
-      [req.user.id, title, description]
+      [req.user.id, title, start_date, payment_method]
     )
 
     res.status(201).json({
       id: result.insertId,
       title,
-      description,
-      message: "Запись добавлена"
+      start_date,
+      payment_method,
+      message: "Заявка добавлена"
     })
   } catch {
-    res.status(500).json({ message: "Не удалось сохранить запись" })
+    res.status(500).json({ message: "Не удалось сохранить заявку" })
   }
 })
 
 app.get("/api/admin/items", auth, admin, async (req, res) => {
   const [rows] = await db.query(
     `
-      SELECT i.id, i.title, i.description, i.status, i.created_at, u.login
+      SELECT i.id, i.title, i.start_date, i.payment_method, i.status, i.created_at, u.login
       FROM items i JOIN users u ON u.id = i.user_id ORDER BY i.id DESC
     `
   )
@@ -200,7 +227,7 @@ app.patch("/api/admin/items/:id/status", auth, admin, async (req, res) => {
   const status = req.body?.status
 
   if (!positiveId(req.params.id) || !statuses.includes(status)) {
-    return res.status(400).json({ message: "Некорректная запись или статус" })
+    return res.status(400).json({ message: "Некорректная заявка или статус" })
   }
 
   const [rows] = await db.query(
@@ -209,7 +236,7 @@ app.patch("/api/admin/items/:id/status", auth, admin, async (req, res) => {
   )
 
   if (rows.length === 0) {
-    return res.status(404).json({ message: "Запись не найдена" })
+    return res.status(404).json({ message: "Заявка не найдена" })
   }
   
   await db.query(

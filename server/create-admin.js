@@ -9,8 +9,8 @@ try {
     throw new Error("Заполните логин и пароль администратора")
   }
 
-  if (!/^[A-Za-z0-9]{6,50}$/.test(login) || password.length < 8 || bcrypt.truncates(password)) {
-    throw new Error("Логин: латиница и цифры, 6–50 символов. Пароль: от 8 символов, не более 72 байт в UTF-8")
+  if (!/^[A-Za-z0-9]{6,50}$/.test(login) || password.length < 6 || bcrypt.truncates(password)) {
+    throw new Error("Логин: латиница и цифры, 6–50 символов. Пароль: 6 символов, не более 72 байт в UTF-8")
   }
 
   const [rows] = await db.query(
@@ -23,9 +23,9 @@ try {
   } else {
     const hash = await bcrypt.hash(password, 10)
     await db.query(
-      `INSERT INTO users (login, password_hash, role)
-      VALUES (?, ?, 'admin')`,
-      [login, hash]
+      `INSERT INTO users (login, password_hash, role, full_name, phone_number, email)
+      VALUES (?, ?, 'admin', ?, ?, ?)`,
+      [login, hash, "Администратор", "+7 (999) 000-00-00", "admin@example.com"]
     )
     
     console.log("Администратор создан")

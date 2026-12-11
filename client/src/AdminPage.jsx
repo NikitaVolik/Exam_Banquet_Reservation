@@ -43,9 +43,17 @@ export default function AdminPage() {
       })
 
       setItems(current => current.map(item => item.id == id ? { ...item, status: nextStatus } : item))
-      setMessage(`Статус записи № ${id} сохранён`)
+      setMessage(`Статус заявки № ${id} сохранён`)
     } catch (err) {
       setError(err.message)
+      if (err.status === 409) {
+        try {
+          const freshItems = await api('/admin/items')
+          setItems(freshItems)
+        } catch (loadError) {
+          setError(loadError.message)
+        }
+      }
     } finally {
       setSavingId(null)
     }
@@ -73,7 +81,7 @@ export default function AdminPage() {
           </select>
         </label>
         <label className="field">
-          <span>Порядок записей</span>
+          <span>Порядок заявок</span>
           <select
             value={sort}
             onChange={event => {
@@ -100,14 +108,17 @@ export default function AdminPage() {
       }
 
       {!loading && !error && filtered.length === 0 && (
-        <p>Записей не найдено</p>
+        <p>Заявок не найдено</p>
       )}
 
       <div className="grid cols-2">
         {visible.map(item => (
           <article className="card stack" key={item.id}>
-            <h2>Запись № {item.id}</h2><h3>{item.title}</h3>
-            <p>{item.description}</p><p>Пользователь: {item.login}</p>
+            <h2>Заявка № {item.id}</h2>
+            <h3>{item.title}</h3>
+            <p>Пользователь: {item.login}</p>
+            <p>Дата банкета: {item.start_date}</p>
+            <p>Способ оплаты: {item.payment_method}</p>
             <label className="field">
               <span>Статус (сохраняется сразу)</span>
               <select
@@ -126,7 +137,7 @@ export default function AdminPage() {
         ))}
       </div>
 
-      <nav className="row" aria-label="Страницы записей">
+      <nav className="row" aria-label="Страницы заявок">
         <button className="btn" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
           Назад
         </button>

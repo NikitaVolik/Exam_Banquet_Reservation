@@ -1,7 +1,7 @@
 export const statuses = [
   {value: 'new', label: 'Новая'},
-  {value: 'active', label: 'В работе'},
-  {value: 'completed', label: 'Завершена'}
+  {value: 'active', label: 'Банкет назначен'},
+  {value: 'completed', label: 'Банкет завершен'}
 ]
 
 export function statusLabel(value) {

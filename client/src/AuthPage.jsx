@@ -3,7 +3,10 @@ import { api } from "./api.js";
 
 const registerFields = [
   ['login', 'Логин', 'text', 'username'],
-  ['password', 'Пароль', 'password', 'new-password']
+  ['password', 'Пароль', 'password', 'new-password'],
+  ['full_name', 'ФИО', 'text', 'name'],
+  ['phone_number', 'Телефон', 'tel', 'tel'],
+  ['email', 'Email', 'text', 'email']
 ]
 
 const loginFields = [
@@ -14,7 +17,10 @@ const loginFields = [
 export default function AuthPage({ register = false }) {
   const [form, setForm] = useState({
     login: '',
-    password: ''
+    password: '',
+    full_name: '',
+    phone_number: '',
+    email: ''
   })
   const [error, setError] = useState('')
   const [errors, setErrors] = useState({})
@@ -41,12 +47,15 @@ export default function AuthPage({ register = false }) {
       if (register) {
         setForm({
           login: '',
-          password: ''
+          password: '',
+          full_name: '',
+          phone_number: '',
+          email: ''
         })
         setMessage(data.message)
       } else {
         sessionStorage.setItem('exam-token', data.token)
-        window.location.assign(data.user.role === 'admin' ? '/admin' : '/')
+        window.location.assign(data.user.role === 'admin' ? '/admin' : '/account')
       }
     } catch (err) {
       setError(err.message)
