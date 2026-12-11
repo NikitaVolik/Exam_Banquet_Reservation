@@ -6,13 +6,17 @@ erDiagram
         int id PK
         varchar(50) login UK
         varchar(255) password_hash
+        varchar(100) full_name
+        varchar(20) phone_number
+        varchar(255) email
         enum role
     }
     items {
         int id PK
         int user_id FK
         varchar(150) title
-        varchar(500) description
+        varchar(10) start_date
+        varchar(150) payment_method
         varchar(20) status
         timestamp created_at
     }

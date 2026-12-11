@@ -1,4 +1,4 @@
-USE exam_extended;
+USE exam_banquet_reservation;
 
 CREATE TABLE IF NOT EXISTS reviews (
   id INT AUTO_INCREMENT PRIMARY KEY,
