@@ -1,11 +1,38 @@
 /* Нейтральные дополнения. Цвета и шрифт заданы в framework.css. */
+:root {
+  --color-surface: #FFFDD0;
+  --color-border: #DAA520;
+  --color-text: #000000;
+  --color-primary: #DC143C;
+  --color-secondary: #DAA520;
+  --color-danger-soft: #FFFDD0;
+  --font-main: 'Oswald', sans-serif;
+  --font-heading: var(--font-main);
+  --font-accent: var(--font-main);
+  --fs-h1: 36px;
+  --fs-h2: 24px;
+  --fs-h3: 18px;
+  --fs-body: 16px;
+  --fs-small: 12px;
+}
+
+body, button, input, select, textarea { font-family: var(--font-main); }
+body { color: var(--color-text); font-size: var(--fs-body); }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible { outline: 2px solid #006400; outline-offset: 3px; }
+h1 { font-size: var(--fs-h1); color: var(--color-primary); }
+h2 { font-size: var(--fs-h2); color: var(--color-secondary); }
+h3 { font-size: var(--fs-h3); color: var(--color-secondary); }
 .page { padding-top: 24px; padding-bottom: 24px; }
 .site-header { padding: 16px 0; border-bottom: 1px solid var(--color-border); }
 a { text-decoration: underline; text-underline-offset: 3px; }
-small { font-size: var(--fs-small); }
-.field-error { color: #b42345; }
-.btn { transition: background-color .2s, transform .2s; }
+small, .field-error { font-size: var(--fs-small); }
+small, .form-message { font-size: #006400; }
+.field-error, .form-error { color: var(--color-primary); }
+.btn { color: var(--color-text); background: #FFDAB9; text-decoration: none; transition: background-color .2s, transform .2s; }
+.btn:hover { background: var(--color-secondary); }
 .btn:active { transform: scale(.98); }
+.btn:disabled { cursor: default; opacity: .6; }
 .notice {
   position: fixed; right: 16px; bottom: 16px; z-index: 10;
   width: min(420px, calc(100% - 32px)); padding: 16px;
