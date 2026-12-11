@@ -31,8 +31,10 @@ export default function Dashboard({ user }) {
 
   return (
     <>
-      <h1>Личный кабинет</h1>
-      <p>Пользователь: {user.login}</p>
+      <div className="row">
+        <h1>Личный кабинет</h1>
+        <p>Пользователь: {user.login}</p>
+      </div>
       <Slider slides={slides}/>
       <div className="row">
         <h2>Мои заявки</h2>

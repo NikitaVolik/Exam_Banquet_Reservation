@@ -105,3 +105,35 @@ main.container.page { flex: 1; }
   aspect-ratio: 16 / 9;
   object-fit: cover;
 }
+
+@media (max-width: 640px) {
+  .grid.cols-2, .grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero.grid {
+    min-height: 420px;
+  }
+
+  .hero-content {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notice {
+    animation: notice-in 180ms ease-out;
+  }
+
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translate(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(0);
+    }
+  }
+}
