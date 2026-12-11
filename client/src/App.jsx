@@ -4,12 +4,14 @@ import AuthPage from './AuthPage.jsx'
 import NewItemPage from './NewItemPage.jsx'
 import Dashboard from './Dashboard.jsx'
 import AdminPage from './AdminPage.jsx'
+import HomePage from './HomePage.jsx'
+import SiteFooter from './SiteFooter.jsx'
 
 export default function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const path = window.location.pathname.replace(/\/$/, '') || '/account'
+  const path = window.location.pathname.replace(/\/$/, '') || '/'
 
   useEffect(() => {
     let active = true
@@ -43,6 +45,8 @@ export default function App() {
 
   if (loading) {
     page = <p>Загрузка...</p>
+  } else if (path === '/') {
+    page = <HomePage user={user} />
   } else if (error) {
     page = <p className='form-error' role='alert'>{error} <a href={path}>Повторить</a></p>
   } else if (path === '/login') {
@@ -65,6 +69,7 @@ export default function App() {
     <>
       <header className='site-header'>
         <nav className='container row' aria-label='Главное меню'>
+          <a href='/'>Главная</a>
           <a href='/account'>Личный кабинет</a>
           {user ? 
             <>
@@ -81,9 +86,7 @@ export default function App() {
       <main className='container stack page'>
         {page}
       </main>
-      <footer className='container page'>
-        <small>Учебный сервис</small>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

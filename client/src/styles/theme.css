@@ -27,7 +27,7 @@ h3 { font-size: var(--fs-h3); color: var(--color-secondary); }
 .site-header { padding: 16px 0; border-bottom: 1px solid var(--color-border); }
 a { text-decoration: underline; text-underline-offset: 3px; }
 small, .field-error { font-size: var(--fs-small); }
-small, .form-message { font-size: #006400; }
+small, .form-message { color: #006400; }
 .field-error, .form-error { color: var(--color-primary); }
 .btn { color: var(--color-text); background: #FFDAB9; text-decoration: none; transition: background-color .2s, transform .2s; }
 .btn:hover { background: var(--color-secondary); }
@@ -39,6 +39,36 @@ small, .form-message { font-size: #006400; }
   background: var(--color-surface); border: 1px solid var(--color-border);
   box-shadow: 0 4px 20px #0002;
 }
+#root { min-height: 100dvh; display: flex; flex-direction: column; }
+main.container.page { flex: 1; }
+.home-hero.grid {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: 1fr;
+  min-height: 380px; overflow: hidden; border-radius: 12px;
+}
+.home-hero .hero-image {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: -2;
+}
+.home-hero::before {
+  content: ''; position: absolute; inset: 0;
+  z-index: -1;
+}
+.hero-content { align-self: center; padding: 32px; max-width: 620px; color: white; text-shadow: 0 2px 4px #000; }
+.hero-content h1 { color: white; }
+.hero-content .btn { align-self: flex-start; }
+.site-footer {
+  margin-top: 32px;
+  padding: 28px 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.site-footer .stack { gap: 8px; }
+.site-footer a { text-decoration: underline; }
+.item-card { padding: 0; overflow: hidden; }
+.item-card .card-cover { width: 100%; height: 220px; object-fit: cover; }
+.item-card .card-body { padding: 16px; }
 .slider-image {
   display: block;
   width: 100%;
@@ -50,4 +80,11 @@ small, .form-message { font-size: #006400; }
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
+}
+.card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
