@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import { statusLabel } from "./statuses.js";
 import Review from "./Review.jsx";
 import Slider from "./Slider.jsx";
+import ItemCard from "./ItemCard.jsx";
 
 const slides = [
   { src: '/images/f2fb9b7b5b497ab50072e4a0bb6efa01.webp', alt: 'Изображение 1' },
@@ -45,13 +46,13 @@ export default function Dashboard({ user }) {
       )}
       <div className="grid cols-2">
         {items.map(item => (
-          <article key={item.id} className="card stack">
+          <ItemCard key={item.id} item={item}>
             <h3>{item.title}</h3>
             <p>Дата банкета: {item.start_date}</p>
             <p>Способ оплаты: {item.payment_method}</p>
             <p>Статус: {statusLabel(item.status)}</p>
             <Review item={item} />
-          </article>
+          </ItemCard>
         ))}
       </div>
     </>

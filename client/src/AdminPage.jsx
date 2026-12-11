@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { statuses } from "./statuses.js";
+import ItemCard from "./ItemCard.jsx";
 
 export default function AdminPage() {
   const [items, setItems] = useState([])
@@ -11,6 +12,7 @@ export default function AdminPage() {
   const [sort, setSort] = useState('desc')
   const [page, setPage] = useState(1)
   const [savingId, setSavingId] = useState(null)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     let active = true
@@ -24,7 +26,10 @@ export default function AdminPage() {
     }
   }, [])
 
-  const filtered = items.filter(item => !status || item.status === status).sort((a, b) => sort === 'asc' ? a.id - b.id : b.id - a.id)
+  const query = search.trim().toLowerCase()
+  const filtered = items.filter(item => (!status || item.status === status) && item.login.toLowerCase().includes(query)).sort((a, b) => sort === 'asc' ? 
+    (a.created_at.localeCompare(b.created_at) || a.id - b.id) : (b.created_at.localeCompare(a.created_at) || b.id - a.id)
+  )
   const totalPages = Math.max(1, Math.ceil(filtered.length / 4))
   const currentPage = Math.min(page, totalPages)
   const visible = filtered.slice((currentPage - 1) * 4, currentPage * 4)
@@ -81,18 +86,30 @@ export default function AdminPage() {
           </select>
         </label>
         <label className="field">
-          <span>Порядок заявок</span>
-          <select
-            value={sort}
+          <span>Поиск по логину</span>
+          <input
+            type="search"
+            value={search}
             onChange={event => {
-              setSort(event.target.value)
+              setSearch(event.target.value)
               setPage(1)
             }}
-          >
-            <option value="desc">Сначала новые</option>
-            <option value="asc">Сначала старые</option>
-          </select>
+            placeholder="Введите логин или его часть"
+          />
         </label>
+        <button
+          type="button"
+          className="sort-direction"
+          onClick={() => {
+            setSort(value => value === "asc" ? "desc" : "asc")
+            setPage(1)
+          }}
+        >
+          <span>{sort === "asc" ? "Сначала старые" : "Сначала новые"}</span>
+          <svg className={sort === "asc" ? "ladder ascending" : "ladder"} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 5h14M3 10h9M3 15h4" />
+          </svg>
+        </button>
         <a href="/admin">Обновить список</a>
       </div>
 
@@ -113,27 +130,30 @@ export default function AdminPage() {
 
       <div className="grid cols-2">
         {visible.map(item => (
-          <article className="card stack" key={item.id}>
+          <ItemCard key={item.id} item={item}>
             <h2>Заявка № {item.id}</h2>
             <h3>{item.title}</h3>
             <p>Пользователь: {item.login}</p>
             <p>Дата банкета: {item.start_date}</p>
             <p>Способ оплаты: {item.payment_method}</p>
-            <label className="field">
+            <div className="field">
               <span>Статус (сохраняется сразу)</span>
-              <select
-                value={item.status}
-                disabled={savingId !== null}
-                onChange={event => saveStatus(item.id, event.target.value)}
-              >
-                {statuses.map(status => (
-                  <option key={status.value} value={status.value}>
-                    {status.label}
-                  </option>
+              <div className="status-options" role="group" aria-label={'Статус заявки № ' + item.id}>
+                {statuses.map(option => (
+                  <button
+                    type="button"
+                    className="status-option"
+                    key={option.value}
+                    aria-pressed={option.value === item.status}
+                    disabled={savingId !== null || option.value === item.status}
+                    onClick={() => saveStatus(item.id, option.value)}
+                  >
+                    {option.label}
+                  </button>
                 ))}
-              </select>
-            </label>
-          </article>
+              </div>
+            </div>
+          </ItemCard>
         ))}
       </div>
 
